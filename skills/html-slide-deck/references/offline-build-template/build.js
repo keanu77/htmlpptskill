@@ -1,4 +1,4 @@
-// 產生單一離線 HTML：reveal.js、圖片、QR code 全部內嵌
+// 離線 HTML 內嵌 reveal.js、圖片和 QR。選用的短片另放在 dist/media/。
 const fs = require('fs');
 const path = require('path');
 const QR = require('qrcode');
@@ -32,6 +32,22 @@ const dots = `<span class="dot" style="background:#E8846B"></span><span class="d
 const mock = (src, url) => !src ? '' : `<div class="mock" style="background:#fff;"><div class="top">${dots}${esc(url)}</div><img src="${src}" alt="${esc(url)}" style="display:block;width:100%;height:auto;margin:0;" /></div>`;
 const notes = (n) => (n ? `<aside class="notes">${n}</aside>` : '');
 
+// 只複製這次講稿指名的短片。輸入檔名不是 URL，含空格及中文時統一編碼一次。
+const files = new Set();
+function clipBar(clips) {
+  const buttons = clips.map(({ file, label }) => {
+    if (typeof file !== 'string' || !/^[\p{L}\p{M}\p{N} _().-]+\.(mp4|webm)$/iu.test(file) ||
+        typeof label !== 'string' || !label.trim()) throw Error('短片需要本機 MP4 或 WebM 檔名和按鈕文字');
+    const src = path.join(__dirname, 'media', file);
+    if (!fs.existsSync(src) || !fs.lstatSync(src).isFile() || !fs.statSync(src).size) {
+      throw Error('找不到可用的短片 media/' + file);
+    }
+    files.add(file);
+    return `<button type="button" data-clip="media/${encodeURIComponent(file)}" aria-haspopup="dialog">${esc(label)}</button>`;
+  });
+  return `<div class="clip-bar">${buttons.join('')}</div>`;
+}
+
 let part = '';
 const R = {
   async title(s) {
@@ -59,6 +75,33 @@ const R = {
     return `<section><div class="chip">${part || '開場'}</div><h2>${s.title}</h2>
       <div class="grid g3">${s.items.map((it, i) => `<div class="card center ${cs[i]}"><span class="k">${it.h}</span><div class="d">${it.p}</div><div class="pill ${cs[i]}">${it.tag}</div></div>`).join('')}</div>
       ${s.foot ? `<div class="note">${s.foot}</div>` : ''}${notes(s.notes)}</section>`;
+  },
+  // 與原生 PPTX 的 table、photos 共用欄位。
+  async table(s) {
+    const width = s.rows[0]?.length;
+    if (!width || [s.headRow, ...s.rows].filter(Boolean).some(row => row.length !== width)) {
+      throw Error('表格欄數不一致：' + s.title);
+    }
+    const tr = (row, tag) => `<tr>${row.map(value => `<${tag}>${value}</${tag}>`).join('')}</tr>`;
+    return `<section><div class="chip">${s.chip || part || '比較'}</div><h2>${s.title}</h2>
+      ${s.lead ? `<p class="lead">${s.lead}</p>` : ''}
+      <table class="deck-table">${s.headRow ? `<thead>${tr(s.headRow, 'th')}</thead>` : ''}
+      <tbody>${s.rows.map(row => tr(row, 'td')).join('')}</tbody></table>
+      ${s.foot ? `<div class="note">${s.foot}</div>` : ''}${notes(s.notes)}</section>`;
+  },
+  async photos(s) {
+    const widths = s.widths || s.imgs.map(() => 1);
+    if (!s.imgs.length || widths.length !== s.imgs.length || widths.some(w => !Number.isFinite(w) || w <= 0)) {
+      throw Error('每張照片需要一個正數欄寬');
+    }
+    const photos = s.imgs.map((name, i) => {
+      const src = img(name);
+      if (!src) throw Error('找不到照片 ' + name);
+      return `<figure><img src="${src}" alt="${esc(s.alts?.[i] || name)}" data-preview-image></figure>`;
+    });
+    return `<section>${s.title ? `<h2>${s.title}</h2>` : ''}
+      <div class="deck-album" style="grid-template-columns:${widths.map(w => w + 'fr').join(' ')}">${photos.join('')}</div>
+      ${s.cap ? `<p class="lead">${s.cap}</p>` : ''}${notes(s.notes)}</section>`;
   },
   async section(s) {
     part = `${s.num} ${s.title}`;
@@ -120,6 +163,11 @@ const R = {
       </div>${notes(s.notes)}</section>`;
   },
   async steps(s) {
+    if (s.layout === 'timeline') {
+      return `<section><div class="chip">${s.chip || part || '時間軸'}</div><h2>${s.title}</h2>
+        <ol class="deck-timeline">${s.steps.map(st => `<li><b>${st.h}</b><span>${st.p}</span></li>`).join('')}</ol>
+        ${s.foot ? `<div class="note">${s.foot}</div>` : ''}${notes(s.notes)}</section>`;
+    }
     return `<section><div class="chip">${part}</div><h2>${s.title}</h2>
       <ol class="steps">${s.steps.map((st) => `<li><b>${st.h}</b><span>${st.p}</span></li>`).join('')}</ol>
       ${s.foot ? `<div class="note">${s.foot}</div>` : ''}${notes(s.notes)}</section>`;
@@ -215,8 +263,20 @@ const EXTRA_CSS = fs.readFileSync(path.join(__dirname, 'styles/deck.css'), 'utf8
   const secs = [];
   for (const [i, s] of slides.entries()) {
     if (!R[s.type]) throw new Error('no renderer ' + s.type);
-    secs.push(`\n<!-- ${i + 1} ${s.type} -->\n` + (await R[s.type](s)));
+    let section = await R[s.type](s);
+    if (s.motion) {
+      if (s.motion !== 'sequence' && !(s.motion === 'columns' && s.type === 'table')) {
+        throw Error('不支援的進場模式：' + s.motion);
+      }
+      section = section.replace('<section', `<section data-motion="${s.motion}"`);
+    }
+    if (s.clips != null && !Array.isArray(s.clips)) throw Error('clips 必須是陣列');
+    if (s.clips?.length) section = section.replace(/<\/section>$/, () => clipBar(s.clips) + '</section>');
+    secs.push(`\n<!-- ${i + 1} ${s.type} -->\n` + section);
   }
+  const playback = files.size || slides.some(s => s.motion);
+  const styled = playback || slides.some(s => ['photos', 'table'].includes(s.type) || s.layout === 'timeline');
+  const inline = file => fs.readFileSync(path.join(__dirname, file), 'utf8');
   const strip = (css) => css.replace(/@import[^;]+;/g, '');
   const html = `<!DOCTYPE html>
 <html lang="zh-TW">
@@ -227,7 +287,7 @@ const EXTRA_CSS = fs.readFileSync(path.join(__dirname, 'styles/deck.css'), 'utf8
 <style>${strip(rv('dist/reset.css'))}</style>
 <style>${strip(rv('dist/reveal.css'))}</style>
 <style>${strip(rv('dist/theme/night.css'))}</style>
-<style>${refCss}${EXTRA_CSS}</style>
+<style>${refCss}${EXTRA_CSS}${styled ? inline('styles/playback.css') : ''}</style>
 </head>
 <body>
 <div class="reveal"><div class="slides">${secs.join('\n')}
@@ -235,11 +295,22 @@ const EXTRA_CSS = fs.readFileSync(path.join(__dirname, 'styles/deck.css'), 'utf8
 <script>${rv('dist/reveal.js')}</script>
 <script>${rv('plugin/notes/notes.js')}</script>
 <script>
+${playback ? inline('scripts/playback.js') : ''}
 Reveal.initialize({ width: 1280, height: 720, margin: 0.06, hash: true, transition: 'slide', backgroundTransition: 'fade',
   center: true, progress: true, controls: true, slideNumber: 'c/t', pdfSeparateFragments: false, plugins: [ RevealNotes ] });
 </script>
 </body></html>`;
   fs.mkdirSync(path.join(__dirname, 'dist'), { recursive: true });
+  if (files.size) {
+    const dest = path.join(__dirname, 'dist/media');
+    if (fs.lstatSync(dest, { throwIfNoEntry: false })?.isSymbolicLink()) throw Error('dist/media 不可為符號連結');
+    fs.mkdirSync(dest, { recursive: true });
+    for (const file of files) {
+      const target = path.join(dest, file);
+      if (fs.lstatSync(target, { throwIfNoEntry: false })?.isSymbolicLink()) throw Error('影片輸出不可為符號連結');
+      fs.copyFileSync(path.join(__dirname, 'media', file), target);
+    }
+  }
   fs.writeFileSync(path.join(__dirname, 'dist/index.html'), html);
   console.log('slides', slides.length, 'bytes', html.length);
 })();

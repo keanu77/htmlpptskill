@@ -127,6 +127,12 @@ While presenting: `→`/`Space` next, `S` speaker view, `O`/`Esc` overview, `F` 
 
 All effects come with copy-paste code in [`docs/TECHNIQUES.md`](docs/TECHNIQUES.md) (Chinese): fragments, Auto-Animate, 3D flip cards, card-wall fly-in, GSAP letter-by-letter text, Three.js cover particles, spotlight, timer bar, lightbox, in-slide quiz, live polling, interactive map, and a STATIC switch so QA screenshots and PDFs capture the final state.
 
+### Offline playback
+
+The [build template](skills/html-slide-deck/references/offline-build-template/README.md) supports staggered timelines and photos with `motion: 'sequence'`, synchronized table columns with `motion: 'columns'`, and on-demand local videos with `clips: [{ label: 'Demo', file: 'demo.mp4' }]`. Place the source clip in `media/`. Use `pack-playback.py` to bundle the HTML and its referenced clips, then run `qa-playback.mjs` on the extracted HTML. Speaker ZIPs require `--speaker` and a `.private.zip` suffix. They are unencrypted and must stay private.
+
+Optionally set the Worker variable `POLL_CAPACITY` to a positive integer to limit distinct voter IDs per question. Existing voters can change their answers even after the limit is reached.
+
 ## Rules learned the hard way
 
 - **Agree on the outline before any HTML.** Regenerating 50 slides costs ten times more than aligning an outline.
@@ -157,6 +163,7 @@ skills/html-slide-deck/       main workflow: SKILL.md, scripts/, references/ (te
 skills/html-slide-effects/    effects skill
 demo/                         Live Demo source → docs/index.html (GitHub Pages)
 examples/                     a 50-slide workshop deck, PPTX-edits-back-to-HTML example, Three.js particles
+tests/                        Offline playback and local poll capacity tests
 docs/                         TECHNIQUES.md, images, Live Demo build
 ```
 

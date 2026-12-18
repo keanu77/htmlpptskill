@@ -1,0 +1,38 @@
+/* 表格與相簿共用投影版寬度，圖片等比完整顯示。 */
+.reveal .deck-table { width:100%; border-collapse:collapse; font-size:25px; }
+.reveal .deck-table :is(th,td) { padding:16px 20px; border-bottom:1px solid var(--line); }
+.reveal .deck-table th { background:var(--card2); color:var(--amber); }
+.reveal .deck-table tbody tr:nth-child(even) { background:var(--card); }
+.reveal .deck-table td:first-child { color:var(--teal); font-weight:700; }
+.reveal .deck-album { display:grid; align-items:center; gap:20px; margin-bottom:20px; }
+.reveal .deck-album figure { margin:0; min-width:0; }
+.reveal .deck-album img { display:block; width:100%; height:380px; max-height:none; max-width:none; object-fit:contain; margin:0; cursor:zoom-in; }
+.reveal .clip-bar { display:flex; flex-wrap:wrap; gap:16px; margin-top:24px; }
+.reveal .clip-bar button, .clip-viewer button {
+  padding:11px 20px; border-radius:8px; border:1px solid var(--teal); background:var(--card);
+  font:600 21px/1.3 system-ui,sans-serif; color:var(--text); cursor:pointer;
+}
+.reveal .clip-bar button::before { content:'▶'; color:var(--teal); margin-right:12px; font-size:16px; }
+.reveal .clip-bar button:is(:hover,:focus-visible), .clip-viewer button:is(:hover,:focus-visible) { background:var(--card2); outline:2px solid var(--amber); }
+.clip-viewer { width:min(94vw,1440px); max-height:96vh; margin:auto; padding:0; background:#02090d; color:var(--text); border:0; border-radius:12px; }
+.clip-viewer::backdrop { background:rgb(0 9 14 / 92%); }
+.clip-viewer header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 18px; background:var(--bg); }
+.clip-viewer h2, .clip-viewer p { font:600 20px/1.4 system-ui,sans-serif; margin:0; }
+.clip-viewer button { flex-shrink:0; font-size:18px; }
+.clip-viewer video { display:block; width:100%; height:calc(92vh - 75px); object-fit:contain; }
+.clip-viewer p { position:absolute; inset:45% 12% auto; background:var(--bg); padding:15px; text-align:center; }
+@media print { .reveal .clip-bar, .clip-viewer { display:none; } }
+html.reveal-print .clip-bar { display:none; }
+
+.reveal .deck-timeline { display:grid; grid-auto-columns:minmax(0,1fr); grid-auto-flow:column; grid-template-rows:auto auto; margin:48px 0; padding:0; list-style:none; }
+.reveal .deck-timeline li { display:grid; grid-row:span 2; grid-template-rows:subgrid; min-width:0; padding:0; }
+.reveal .deck-timeline b { display:block; color:var(--amber); font-size:34px; line-height:1.3; }
+.reveal .deck-timeline span::before {
+  content:''; display:block; position:absolute; top:-9px; left:0; width:15px; height:15px;
+  border-radius:50%; background:var(--teal); box-shadow:0 0 0 5px var(--bg);
+}
+.reveal .deck-timeline span {
+  display:block; position:relative; margin-top:30px; padding:26px 26px 0 0; border-top:3px solid var(--line);
+  font-size:26px; line-height:1.55;
+}
+.reveal .deck-timeline li:last-child span { border-top-color:transparent; }

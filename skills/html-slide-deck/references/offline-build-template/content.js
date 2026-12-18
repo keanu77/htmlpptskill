@@ -18,7 +18,7 @@ S({ type: 'title', kicker: '〈場合〉', title: meta.title, sub: '〈副標：
 
 S({ type: 'question', q: '〈開場問一個讓聽眾停下來想的問題？〉', notes: '停 5 秒。' });
 
-S({ type: 'three', title: '〈三個重點〉',
+S({ type: 'three', motion: 'sequence', title: '〈三個重點〉',
   items: [{ h: '〈一〉', p: '〈說明〉', tag: '〈標籤〉' }, { h: '〈二〉', p: '〈說明〉', tag: '〈標籤〉' }, { h: '〈三〉', p: '〈說明〉', tag: '〈標籤〉' }],
   foot: '〈一句總結〉', notes: '' });
 

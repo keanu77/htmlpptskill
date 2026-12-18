@@ -124,6 +124,9 @@ async function send(value) {
     const r = await fetch("/api/vote", { method: "POST", headers: { "content-type": "application/json" },
       body: JSON.stringify({ poll, voter, value }) });
     if (r.status === 409) { msg.className = "msg err"; msg.textContent = "這題已經截止"; return; }
+    if (r.status === 429 && (await r.json()).error === "full") {
+      msg.className = "msg err"; msg.textContent = "本題已額滿，請等下一題"; return;
+    }
     if (!r.ok) throw new Error("HTTP " + r.status);
     mine[poll] = value; save(); shown = ""; render();
   } catch (e) {

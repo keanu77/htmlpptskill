@@ -13,7 +13,7 @@ try {
   await p.goto(await fileUrl(html), { waitUntil: 'load', timeout: 60000 });
   await waitReveal(p, 800);
   await p.evaluate(() => Reveal.configure({ transition: 'none', backgroundTransition: 'none', autoAnimateDuration: 0 }));
-  await p.addStyleTag({ content: '.reveal .controls,.reveal .progress,.reveal .slide-number{display:none!important}' });
+  await p.addStyleTag({ content: '.reveal .controls,.reveal .progress,.reveal .slide-number,.reveal .clip-bar{display:none!important}' });
   const bg = await p.evaluate(() => getComputedStyle(document.querySelector('.reveal-viewport') || document.body).backgroundColor);
   const all = process.env.QA_FRAGMENTS !== '0';
   const idx = await slideIndices(p); const meta = [];

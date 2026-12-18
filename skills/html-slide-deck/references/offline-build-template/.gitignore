@@ -2,3 +2,7 @@ node_modules/
 check-output/
 dist/
 .DS_Store
+
+# 本機簡報短片
+media/
+*.private.zip

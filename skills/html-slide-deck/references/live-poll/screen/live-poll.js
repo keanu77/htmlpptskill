@@ -167,7 +167,9 @@
         const [lo, hi] = def.bins[i];
         el.classList.toggle('ok', def.answer >= lo && def.answer <= hi);
       });
-      const lo = Math.round(def.answer * 0.8), hi = Math.round(def.answer * 1.2);
+      // 投票值為整數，顯示範圍必須與 Worker 的 ±20% 條件相符。
+      const tolerance = def.answer * 0.2;
+      const lo = Math.ceil(def.answer - tolerance), hi = Math.floor(def.answer + tolerance);
       const close = res && res.total ? `；猜在 ${lo}–${hi} 之間的有 ${res.close} 人` : '';
       sec.querySelector('.lp-answer-h').textContent = `答案：${def.answer} ${def.unit || ''}${close}`;
     }
