@@ -34,6 +34,12 @@ description: 為既有的 reveal.js HTML 簡報加入效果：逐步出現（fra
 ```
 適合：條列、決策樹一步一步揭曉、比較表逐欄出現。
 
+### 同頁自動進場與短片
+
+使用 `html-slide-deck` 做法 B 時可直接套用範本的 `motion: 'sequence'`，時間軸、相簿與卡片依序出現。表格可改用 `motion: 'columns'` 同步表頭與數值。範本使用 Web Animations API，切頁即取消前頁動畫，列印、截圖與減少動態效果時保留最終狀態。需要自己按鍵揭曉的項目保留 fragment。
+
+影片放在專案的 `media/`，透過 `clips` 按鈕點播。回到 `html-slide-deck` 的 `references/offline-build-template/README.md` 檢查打包與解壓後實播步驟。
+
 ### Auto-Animate（相鄰兩頁自動補間）
 ```html
 <section data-auto-animate>

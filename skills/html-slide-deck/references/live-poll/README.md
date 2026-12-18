@@ -41,6 +41,12 @@ cd ..                                         # 回到簡報目錄，下面的 -
 - `wrangler.jsonc` 的 `name` 改成你的；`compatibility_date` 不能晚於本機 wrangler 支援的日期，否則 `wrangler dev` 起不來。
 - 同一個 Worker 給不同場次用：在 `wrangler.jsonc` 加 `"vars": { "ROOM_NAME": "場次名稱" }`，不同房間的票互不相干。
 
+### 可選的每題名額
+
+在 `worker/wrangler.jsonc` 的 `vars` 內加入 `"POLL_CAPACITY": 150`，保留其他設定。只接受正整數，省略時維持不限額。正式場次需經同意後部署 Worker 才生效。`--sim 150` 則只控制投影片的模擬人數。
+
+名額按每題成功送出的不同瀏覽器代號計算。停在等待頁不占名額。額滿時新代號收到 HTTP 429 與額滿提示，已作答者在揭曉前仍能改選，重設該題後釋出名額。更換瀏覽器會產生新代號，因此票數不能當成實際出席人數。
+
 ## 2. 寫題目
 
 `src/polls.json`：`event` 是手機頁標題；每題一個 id。

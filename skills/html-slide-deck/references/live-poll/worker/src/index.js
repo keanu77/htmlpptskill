@@ -40,6 +40,10 @@ export class Room extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.env = env;
+    this.capacity = env.POLL_CAPACITY === undefined ? null : Number(env.POLL_CAPACITY);
+    if (this.capacity !== null && (!Number.isSafeInteger(this.capacity) || this.capacity < 1)) {
+      throw new Error("POLL_CAPACITY 必須是正整數");
+    }
     this.sql = ctx.storage.sql;
     this.sql.exec(`CREATE TABLE IF NOT EXISTS votes(
       poll TEXT NOT NULL, voter TEXT NOT NULL, value TEXT NOT NULL, ts INTEGER NOT NULL,
@@ -146,6 +150,13 @@ export class Room extends DurableObject {
     } else {
       v = Math.round(Number(value));
       if (!Number.isFinite(v) || v < def.min || v > def.max) return json({ error: "out of range" }, 400);
+    }
+    // 同一個 Room 的同步 SQL 之間不讓出執行權。滿額仍允許原作答者修改。
+    if (this.capacity !== null) {
+      const { total, existing } = this.sql.exec(
+        `SELECT COUNT(*) AS total, MAX(voter = ?) AS existing FROM votes WHERE poll = ?`, voter, poll
+      ).toArray()[0];
+      if (total >= this.capacity && !existing) return json({ error: "full" }, 429);
     }
     this.sql.exec(`INSERT INTO votes(poll, voter, value, ts) VALUES (?, ?, ?, ?)
                    ON CONFLICT(poll, voter) DO UPDATE SET value = excluded.value, ts = excluded.ts`,

@@ -51,6 +51,10 @@ description: 用 reveal.js 製作或修改 HTML 簡報（單檔、可離線、�
 - **滑桿對比**（`viz`）：適合「沒有版本控制 vs 有」這類前後對比。
 - 頁面裡放**真的能用的東西**（可作答的小測驗、可拉的滑桿）比截圖更有說服力；純 JS、離線可用。
 
+### 自動進場與本機短片
+
+使用做法 B 時，先讀 `references/offline-build-template/README.md`。時間軸、相簿、表格各列可設 `motion: 'sequence'`，表頭與數值同步可用 `motion: 'columns'`。如需手動揭曉，保留 fragment。以 `clips` 指定本機影片，放在專案的 `media/`。投票每題若有人數上限，依 `references/live-poll/README.md` 設定 `POLL_CAPACITY`，勿把模擬票數當作名額限制。
+
 ## 4. QA（必做）
 
 ```bash
@@ -62,6 +66,8 @@ node $SKILL/scripts/qa-screenshots.mjs <index.html> <outdir>
 - 輸出太長時只看 `problems`、`warnings` 與有標記的頁，不要整份 `report.json` 印出來。
 - 常見誤判與真問題見 `references/pitfalls.md`。
 - 這些腳本會執行簡報裡的 JavaScript，只對自己產生的 HTML 跑。
+
+若使用上述進場或短片，另跑 `node "$SKILL/scripts/qa-playback.mjs" dist/index.html`。交付含影片的簡報時，用 `python3 "$SKILL/scripts/pack-playback.py" dist/index.html show.zip`，在空白目錄解壓後對解壓版再跑截圖與實播測試。講者控場版限私用，打包用 `--speaker` 與 `.private.zip`，不要放入公開附件。
 
 ## 5. 轉出 PPTX／PDF
 

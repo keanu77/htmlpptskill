@@ -172,6 +172,10 @@ node $SKILL/scripts/poll-slides.mjs index.html index-live.html --worker my-poll 
 node $SKILL/scripts/poll-slides.mjs index.html demo.html --polls polls.json --sim 60
 ```
 
+### 每題名額
+
+在 Worker 的 `wrangler.jsonc` 內設定 `"vars": { "POLL_CAPACITY": 150 }` 可限制每題接受的不同瀏覽器代號數。未設定時不限制。原作答者滿額後仍可改選，等待連線不占名額。`--sim 150` 僅設定模擬票數。
+
 ### 互動地圖與製作技巧頁
 
 - **互動地圖**：點場館顯示項目、最近據點與直線距離，按鈕切換「20 km 圈」「標出 20 km 外」；經緯度投影的 SVG，離線可用。
@@ -183,6 +187,19 @@ node $SKILL/scripts/poll-slides.mjs index.html demo.html --polls polls.json --si
 ## 🎬 快捷鍵、換場與動畫技巧
 
 以下是作者 55 頁工作坊簡報實際用過、驗證過的做法，適用 reveal.js 5.2。點開每一項看可直接複製的程式碼。同一份內容也在 [docs/TECHNIQUES.md](docs/TECHNIQUES.md)。
+
+### 時間軸、表格與離線短片
+
+[做法 B 範例與打包指令](skills/html-slide-deck/references/offline-build-template/README.md) 可直接複製到自己的簡報。
+
+| 需求 | 在 `content.js` 設定 |
+| --- | --- |
+| 時間軸依序出現 | `type: 'steps', layout: 'timeline', motion: 'sequence'` |
+| 表頭與數值按欄一起出現 | `type: 'table', motion: 'columns'` |
+| 橫式、直式照片混排 | `type: 'photos', imgs: ['wide', 'tall'], widths: [2, 1]` |
+| 同頁點播影片 | `clips: [{ label: '示範', file: 'demo.mp4' }]`，原片放在 `media/` |
+
+換電腦時用 `pack-playback.py` 打包，解壓後用 `qa-playback.mjs` 檢查動畫與影片播放。私密投票包需明確指定 `--speaker`，不得外傳。
 
 ### ⌨️ 播放快捷鍵
 
@@ -635,12 +652,14 @@ html.static .flip .inner, html.static .reveal .fragment, html.static .wall .subs
 skills/
   html-slide-deck/
     SKILL.md                      主流程（給 agent 讀）
-    scripts/                      qa-screenshots、render-slides、build-handout、print-pdf、inline-assets、poll-slides、
+    scripts/                      qa-playback、pack-playback.py、qa-screenshots、render-slides、build-handout、print-pdf、inline-assets、poll-slides、
                                   resolve、montage.py、pptx-to-pdf.sh（macOS）、gen-image.sh（可換生圖工具）、
                                   content-to-pptx（content.js → 原生可編輯 PPTX；pptx-kit 版面工具、pptx-renderers 內建版型）
     references/
       reveal-template.html        深色版型：chip／card／grid／steps／mock／qrcard／viz／互動頁（reveal.js 5.2）
       offline-build-template/     做法 B：content.js＋build.js＋check.mjs＋PLAN.md＋角色檔
+        scripts/playback.js       逐項進場、同欄同步與離線播放器
+        styles/playback.css       時間軸、表格、相簿與播放器樣式
       pptxgenjs-helpers.mjs       原生 PPTX 的 theme 與 helper（＋ native-pptx-example.mjs）
       pitfalls.md                 踩過的雷與可複用片段
       design-principles.md        規劃與設計原則、現成工具（整理自 X 分享，SKILL.md 第 1 步引用）
@@ -653,6 +672,7 @@ skills/
 examples/
   workshop-2026/content.js        50 頁工作坊完整內容
   pptx-edits-back-to-html.py      講者在 PPTX 手改後回灌 HTML＋全部效果的實例（見 examples/README.md）
+tests/                            playback.mjs、poll-capacity.mjs
 docs/TECHNIQUES.md                快捷鍵、換場、動畫技巧參考（附程式碼）
 docs/index.html                   Live Demo 成品（GitHub Pages；原始檔在 demo/，cd demo && npm i && npm run build）
 demo/                             Live Demo 原始檔：src/index.html、polls.json、build.mjs
