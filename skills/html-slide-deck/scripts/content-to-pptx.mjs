@@ -5,10 +5,10 @@
 //   --strict：有文字可能超框的警告就 exit 1
 // 動畫、翻牌、fragment 不轉；翻牌頁改為正反面上下並列。字型 Microsoft JhengHei（Mac／Windows PowerPoint 都有）。
 import { createRequire } from 'node:module';
-import { resolve, dirname, isAbsolute } from 'node:path';
+import { resolve, dirname, isAbsolute, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { writeFileSync, rmSync } from 'node:fs';
-import { requirePkg, tryRequire } from './resolve.mjs';
+import { requirePkg, tryRequire, pkgDir } from './resolve.mjs';
 import * as kit from './pptx-kit.mjs';
 import builtins from './pptx-renderers.mjs';
 import * as helpers from './pptx-renderers.mjs';
@@ -79,7 +79,23 @@ for (const [i, s] of slides.entries()) {
   if (s.notes) k.slide.addNotes(kit.plain(s.notes));
 }
 
-await pres.writeFile({ fileName: resolve(outArg) });
+// pptxgenjs 在同一段落的每個 run 前都寫 <a:pPr>（粗體混排、條列含粗體時），不符 OOXML（每段至多一個 pPr），
+// PowerPoint 可能要求修復，後面的 buNone 也會讓條列符號消失。只保留每段第一個 pPr。
+const JSZip = tryRequire('jszip') ?? createRequire(join(pkgDir('pptxgenjs'), 'package.json'))('jszip');
+const zip = await JSZip.loadAsync(await pres.write({ outputType: 'nodebuffer' }));
+let fixedParas = 0;
+for (const name of Object.keys(zip.files).filter((n) => /^ppt\/(slides|notesSlides)\/[^/]+\.xml$/.test(n))) {
+  const xml = await zip.file(name).async('string');
+  const out = xml.replace(/<a:p>(.*?)<\/a:p>/gs, (para, inner) => {
+    let seen = false;
+    const fixed = inner.replace(/<a:pPr\b[^>]*?(?:\/>|>.*?<\/a:pPr>)/gs, (m) => (seen ? '' : ((seen = true), m)));
+    if (fixed !== inner) fixedParas += 1;
+    return `<a:p>${fixed}</a:p>`;
+  });
+  if (out !== xml) zip.file(name, out);
+}
+writeFileSync(resolve(outArg), await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' }));
+if (fixedParas) console.log(`修正 ${fixedParas} 個段落的重複 <a:pPr>`);
 if (missing.size) console.warn(`沒有對應版型、改用通用版面：${[...missing].join(', ')}（用 --renderers 補）`);
 const log = `${resolve(outArg)}.warnings.txt`;
 rmSync(log, { force: true });
