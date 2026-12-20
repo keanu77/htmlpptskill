@@ -7,10 +7,14 @@ npm install && npx playwright install chromium   # 已有 Chromium 可改設 CHR
 npm run all      # build → dist/index.html，再逐頁截圖驗收（check-output/）
 ```
 
-- 版型（type）：title、about、question、three、section、agents、flow、ladder、prompt、platform、terms、fork、steps、autodeploy、domains、backend、compare、decision、catoverview、cat、tool、demosteps、risk、resources、end（渲染函式在 build.js）。
+- 版型（type）：title、about、question、three、section、agents、flow、ladder、prompt、platform、terms、fork、steps、autodeploy、domains、backend、compare、decision、catoverview、cat、tool、demosteps、risk、resources、explore、end（渲染函式在 build.js）。
 - 50 頁完整實例：repo 的 `examples/workshop-2026/content.js`，複製過來取代 content.js 即可 build（截圖與底圖需自備）。
 - `content.js` 的文字欄位視為可信 HTML；網址與標籤會跳脫。
 - 講義 PPTX／PDF：用 html-slide-deck 的 `render-slides.mjs`、`build-handout.mjs`、`print-pdf.mjs` 對 `dist/index.html` 跑。
+
+## 講者配速與互動展示
+
+[放映指引](STAGE.md) 與 [三頁示例](example-stage.cjs) 包含 `meta.presenter` 講者視窗、逐頁 `seconds`、`captions` 中英字幕、`explore` 圖片選題與 `end` 雙 QR。可各自使用，不需要另外安裝套件。短片可另設 `rate`、`fps` 支援慢放與逐格教學。
 
 ## 放映時自動進場
 

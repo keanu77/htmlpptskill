@@ -1,6 +1,6 @@
 ---
 name: html-slide-deck
-description: 用 reveal.js 製作或修改 HTML 簡報（單檔、可離線、深色專業版型、真實截圖、QR、互動頁、觀眾手機即時投票），逐頁截圖 QA 並驗證 QR，再輸出講義 PPTX／PDF 或原生可編輯 PPTX。當使用者說「做一份 HTML 簡報」「reveal.js 簡報」「簡報加底圖／截圖／QR」「簡報加互動／現場投票／觀眾用手機作答」「HTML 簡報轉 PPT／講義／PDF」「離線簡報」時使用。要加動畫特效時搭配 html-slide-effects。
+description: 用 reveal.js 製作或修改 HTML 簡報（單檔、可離線、深色專業版型、真實截圖、QR、互動選題、雙語字幕、講者配速、觀眾手機即時投票），逐頁截圖 QA 並驗證 QR，再輸出講義 PPTX／PDF 或原生可編輯 PPTX。當使用者說「做一份 HTML 簡報」「reveal.js 簡報」「簡報加底圖／截圖／QR」「簡報加互動／現場投票／觀眾用手機作答」「HTML 簡報轉 PPT／講義／PDF」「離線簡報」時使用。要加動畫特效時搭配 html-slide-effects。
 ---
 
 # HTML 簡報（reveal.js）完整流程
@@ -51,6 +51,10 @@ description: 用 reveal.js 製作或修改 HTML 簡報（單檔、可離線、�
 - **滑桿對比**（`viz`）：適合「沒有版本控制 vs 有」這類前後對比。
 - 頁面裡放**真的能用的東西**（可作答的小測驗、可拉的滑桿）比截圖更有說服力；純 JS、離線可用。
 
+### 講者視窗、雙語字幕與選題
+
+需要配速、講者控制、圖片標記、雙 QR、逐格慢放或字幕時，讀 [做法 B 放映指引](references/offline-build-template/STAGE.md)，以 [三頁可執行示例](references/offline-build-template/example-stage.cjs) 為起點。即使簡報很短也可選做法 B。先把主示範和停頓計入各頁 `seconds`，插頁後重算總長。只有指定頁需要字幕時只在該頁設 `captions`，用 `transcript` 核對定稿。預排字幕沒有即時收音或翻譯。講者視窗和備註都來自 HTML，對外版要移除不公開的內容。
+
 ### 自動進場與本機短片
 
 使用做法 B 時，先讀 `references/offline-build-template/README.md`。時間軸、相簿、表格各列可設 `motion: 'sequence'`，表頭與數值同步可用 `motion: 'columns'`。如需手動揭曉，保留 fragment。以 `clips` 指定本機影片，放在專案的 `media/`。投票每題若有人數上限，依 `references/live-poll/README.md` 設定 `POLL_CAPACITY`，勿把模擬票數當作名額限制。
@@ -67,7 +71,7 @@ node $SKILL/scripts/qa-screenshots.mjs <index.html> <outdir>
 - 常見誤判與真問題見 `references/pitfalls.md`。
 - 這些腳本會執行簡報裡的 JavaScript，只對自己產生的 HTML 跑。
 
-若使用上述進場或短片，另跑 `node "$SKILL/scripts/qa-playback.mjs" dist/index.html`。交付含影片的簡報時，用 `python3 "$SKILL/scripts/pack-playback.py" dist/index.html show.zip`，在空白目錄解壓後對解壓版再跑截圖與實播測試。講者控場版限私用，打包用 `--speaker` 與 `.private.zip`，不要放入公開附件。
+若使用上述進場、選題、字幕或短片，另跑 `node "$SKILL/scripts/qa-playback.mjs" dist/index.html`。交付含影片的簡報時，用 `python3 "$SKILL/scripts/pack-playback.py" dist/index.html show.zip`，在空白目錄解壓後對解壓版再跑截圖與實播測試。講者控場版限私用，打包用 `--speaker` 與 `.private.zip`，不要放入公開附件。
 
 ## 5. 轉出 PPTX／PDF
 

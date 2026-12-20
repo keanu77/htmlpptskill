@@ -11,8 +11,9 @@
 從 repo 根目錄執行。先在 `skills/html-slide-deck/references/offline-build-template/` 安裝範本依賴與 Chromium，在 `skills/html-slide-deck/references/live-poll/worker/` 安裝 Wrangler 相依套件。測試不需要正式場次或講者金鑰。
 
 ```bash
+node tests/stage.mjs
 node tests/playback.mjs
 node --test tests/poll-capacity.mjs
 ```
 
-放映測試需要 Python 3 與含 libvpx 的 FFmpeg，使用合成色卡和暫存資料夾，會驗證打包、解壓、影片操作、減少動態效果、錯誤提示及模擬投票。名額測試僅在本機暫存的 Miniflare 房間送票。
+`stage.mjs` 使用範本套件，測試離線選題、雙 QR、講者控制和字幕配時。`playback.mjs` 需要 Python 3 與含 libvpx 的 FFmpeg，使用合成色卡和暫存資料夾，會驗證打包、解壓、影片操作、減少動態效果、錯誤提示及模擬投票。名額測試僅在本機暫存的 Miniflare 房間送票。

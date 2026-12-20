@@ -366,6 +366,10 @@ node $SKILL/scripts/poll-slides.mjs index.html index-live.html --worker my-poll 
 
 ---
 
+### 4.8 講者控制與離線示範
+
+[放映指引](../skills/html-slide-deck/references/offline-build-template/STAGE.md) 和 [三頁可執行示例](../skills/html-slide-deck/references/offline-build-template/example-stage.cjs) 涵蓋逐頁配速、中英字幕、圖片標記選題、固定雙 QR、短片慢放與逐格定位。可先用提問帶出一個示範，最後把兩個延伸連結留在字幕上方。
+
 ## 5. 讓動畫不妨礙 QA、PDF 與無障礙
 
 加了動畫之後，自動截圖會拍到動畫中途、PDF 會少內容。解法是一個 **STATIC 開關**：
