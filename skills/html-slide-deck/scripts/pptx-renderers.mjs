@@ -112,7 +112,7 @@ export default function builtins() {
         const b = { ...boxes[i], y: top + (bottom - top - h) / 2, h };
         const c = col(it.c || accent(i));
         k.rect(b, { fill: C.card, radius: 0.16 });
-        const npt = Math.max(20, Math.min(44, Math.floor((b.w - 0.5) * 72 / (textWidth(plain(it.n), 1, true) * 1.08))));
+        const npt = Math.max(20, Math.min(44, Math.floor((b.w - 0.5) / (textWidth(plain(it.n), 1, true) * 1.08))));   // textWidth 已是英吋，不再乘 72
         k.slide.addText(plain(it.n), { x: b.x + 0.26, y: b.y + 0.2, w: b.w - 0.46, h: 0.85, margin: 0, fontFace: FONT.ui, fontSize: npt, bold: true, color: c, valign: 'middle', fit: 'none', wrap: false });
         k.card({ x: b.x, y: b.y + 1.0, w: b.w, h: b.h - 1.0 }, { h: it.h, p: it.p, color: it.c || accent(i), fill: C.card });
       });

@@ -5,6 +5,8 @@
 - 離線範本支援時間軸、表格、等比相簿與自動進場，列印與減少動態效果時直接顯示完整內容。
 - 新增同頁點播短片、`pack-playback.py` 選檔打包及 `qa-playback.mjs` 離線實播檢查。圖片講義與 PDF 隱藏播放按鈕。
 - 投票 Worker 新增可選的每題名額 `POLL_CAPACITY`。修正猜數字揭曉範圍，使顯示的整數上下限符合計票條件。
+- 修正 `content-to-pptx.mjs`：段落內混排粗體時，pptxgenjs 會在每個文字片段前各寫一個 `<a:pPr>`，違反 OOXML 每段最多一個的規定。PowerPoint 開檔時可能要求修復，條列符號也會消失。匯出後現在只保留每段第一個 `<a:pPr>`。workshop 範例有 9 個段落受影響。
+- 修正 `pptx-renderers.mjs` 的 `stats` 版型：`textWidth` 已經以英吋為單位，原本又乘了 72，所有數字因此都是 44 pt，長數字會超出卡片。現在依卡片寬度縮小字級，最小 20 pt。
 
 - 新增 `scripts/content-to-pptx.mjs`：做法 B 的 content.js 直接轉**原生可編輯 PPTX**（16:9 寬版、文字／表格／卡片皆可編輯、講者備註、QR 圖＋超連結）。版面工具在 `pptx-kit.mjs`（HTML 片段轉文字 run、依字寬估算自動縮字、`stack` 直向堆疊找最大可用字級、圖片等比放置、表格列高估算），內建 17 種版型在 `pptx-renderers.mjs`，專案版型用 `--renderers` 覆蓋；欄位對不上時改用通用版面並警告，不讓整份失敗。可能超框的頁寫入 `<out>.pptx.warnings.txt`，`--strict` exit 1。源自 2026-11 講座（192 頁，PowerPoint 轉 PDF 逐頁檢查、QR 解碼通過）。
 - **Live Demo**（GitHub Pages）：`demo/` 原始檔 → `docs/index.html`，12 頁示範逐步出現、Auto-Animate、3D 翻卡、頁內測驗、手機投票、滑桿對比；build 時量實際檔案大小當猜數字題的答案。
