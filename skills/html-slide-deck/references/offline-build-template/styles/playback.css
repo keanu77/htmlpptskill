@@ -20,6 +20,9 @@
 .clip-viewer h2, .clip-viewer p { font:600 20px/1.4 system-ui,sans-serif; margin:0; }
 .clip-viewer button { flex-shrink:0; font-size:18px; }
 .clip-viewer video { display:block; width:100%; height:calc(92vh - 75px); object-fit:contain; }
+.clip-viewer .clip-steps:not([hidden]) { display:flex; justify-content:center; align-items:center; gap:18px; }
+.clip-viewer .clip-steps output { font:600 20px/1.3 system-ui,sans-serif; font-variant-numeric:tabular-nums; }
+.clip-viewer .clip-steps:not([hidden]) + video { height:calc(92vh - 145px); }
 .clip-viewer p { position:absolute; inset:45% 12% auto; background:var(--bg); padding:15px; text-align:center; }
 @media print { .reveal .clip-bar, .clip-viewer { display:none; } }
 html.reveal-print .clip-bar { display:none; }

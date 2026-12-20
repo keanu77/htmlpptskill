@@ -256,17 +256,38 @@ export default function builtins() {
       k.text(items.slice(half).map((x) => `<p>${x}</p>`).join(''), b, { max: 16, color: C.muted, gap: 0.3, lineH: 1.3 });
     },
 
+    // 放映用的切換器在紙本改成每列一個可直接開啟的單元。
+    async explore(s, k) {
+      k.head(s.title);
+      const rows = s.topics, top = 1.65, rh = Math.min(1.12, (H - top - 0.6) / rows.length);
+      const right = W - M - (s.qr ? 2.85 : 0);
+      if (rh < 0.6) k.warn('導覽項目過多，請拆頁');
+      rows.forEach(({ label, question, url }, i) => {
+        const y = top + i * rh;
+        k.slide.addText(label, { x: M, y, w: 2.4, h: rh, fontSize: 17, margin: 0,
+          fontFace: FONT.ui, bold: true, color: C.teal, valign: 'middle', hyperlink: { url } });
+        k.text(question, { x: M + 2.6, y, w: right - M - 2.6, h: rh }, { max: 19, valign: 'middle' });
+      });
+      if (s.qr) await k.qr(s.qr, { x: W - M - 2.45, y: 2.4, w: 2.45 }, s.qrLabel);
+    },
+
     async end(s, k) {
       k.background(s.bg || 'bg-closing', s.bgOp ?? 0.85);
       const imgs = [].concat(s.img || []);
       const hasSide = imgs.length || s.qr;
-      const tw = hasSide ? 7.2 : W - 2 * M;
+      const tw = s.qr2 ? 6.2 : hasSide ? 7.2 : W - 2 * M;
       k.stack([
         { t: 'text', html: s.title, max: 46, bold: true, lineH: 1.2 },
         s.sub && { t: 'text', html: s.sub, max: 22, color: C.muted },
         s.who && { t: 'text', html: s.who, max: 18, bold: true, color: C.teal, boldColor: C.teal },
       ], { x: 0.9, y: 0.8, w: tw - 0.3, h: H - 1.6 }, { gap: 0.3 });
       const sx = 0.9 + tw + 0.2, sw = W - M - sx;
+      if (s.qr && s.qr2) {
+        const w = (sw - 0.32) / 2;
+        await k.qr(s.qr, { x: sx, y: 2, w }, s.qrLabel);
+        await k.qr(s.qr2, { x: sx + w + 0.32, y: 2, w }, s.qrLabel2);
+        return;
+      }
       if (s.qr) { await k.qr(s.qr, { x: sx + (sw - 3) / 2, y: 1.6, w: 3 }, s.qrLabel); return; }
       const ih = (H - 1.2 - 0.2 * (imgs.length - 1)) / Math.max(1, imgs.length);
       imgs.forEach((n, i) => k.image(n, { x: sx, y: 0.6 + i * (ih + 0.2), w: sw, h: ih }));
@@ -276,7 +297,7 @@ export default function builtins() {
     generic(s, k) {
       k.head(plain(s.title || s.q || s.text || s.type), { chip: s.chip });
       const bottom = k.src(s.src);
-      const skip = new Set(['type', 'notes', 'title', 'q', 'img', 'imgs', 'shot', 'shotUrl', 'bg', 'src', 'chip', 'color', 'qr', 'qrLabel']);
+      const skip = new Set(['type', 'notes', 'captions', 'seconds', 'transcript', 'title', 'q', 'img', 'imgs', 'shot', 'shotUrl', 'bg', 'src', 'chip', 'color', 'qr', 'qrLabel']);
       const lines = [];
       for (const [key, v] of Object.entries(s)) {
         if (skip.has(key)) continue;

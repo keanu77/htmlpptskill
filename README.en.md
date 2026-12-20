@@ -127,6 +127,12 @@ While presenting: `→`/`Space` next, `S` speaker view, `O`/`Esc` overview, `F` 
 
 All effects come with copy-paste code in [`docs/TECHNIQUES.md`](docs/TECHNIQUES.md) (Chinese): fragments, Auto-Animate, 3D flip cards, card-wall fly-in, GSAP letter-by-letter text, Three.js cover particles, spotlight, timer bar, lightbox, in-slide quiz, live polling, interactive map, and a STATIC switch so QA screenshots and PDFs capture the final state.
 
+### Presenter controls and timed captions
+
+The [three-slide example](skills/html-slide-deck/references/offline-build-template/example-stage.cjs) runs offline. Set `meta.presenter` to `true` and press S for a separate presenter window. Give every slide a `seconds` budget for a countdown. Add `captions` to selected slides for timed Chinese and English text. Press C to toggle, P to pause, and comma or period to step. These captions use prepared text and never access a microphone.
+
+Use `explore` for offline topic selection with optional image markers. A fixed QR links to the index while a separate link follows the selection. An `end` slide accepts `qr2` and `qrLabel2`. For constant-frame-rate clips, set the source `fps` to enable frame stepping and `rate` for slow playback. See the [stage guide](skills/html-slide-deck/references/offline-build-template/STAGE.md).
+
 ### Offline playback
 
 The [build template](skills/html-slide-deck/references/offline-build-template/README.md) supports staggered timelines and photos with `motion: 'sequence'`, synchronized table columns with `motion: 'columns'`, and on-demand local videos with `clips: [{ label: 'Demo', file: 'demo.mp4' }]`. Place the source clip in `media/`. Use `pack-playback.py` to bundle the HTML and its referenced clips, then run `qa-playback.mjs` on the extracted HTML. Speaker ZIPs require `--speaker` and a `.private.zip` suffix. They are unencrypted and must stay private.
@@ -163,7 +169,7 @@ skills/html-slide-deck/       main workflow: SKILL.md, scripts/, references/ (te
 skills/html-slide-effects/    effects skill
 demo/                         Live Demo source → docs/index.html (GitHub Pages)
 examples/                     a 50-slide workshop deck, PPTX-edits-back-to-HTML example, Three.js particles
-tests/                        Offline playback and local poll capacity tests
+tests/                        Offline playback, presenter controls, captions and local poll capacity tests
 docs/                         TECHNIQUES.md, images, Live Demo build
 ```
 

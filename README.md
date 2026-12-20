@@ -197,7 +197,13 @@ node $SKILL/scripts/poll-slides.mjs index.html demo.html --polls polls.json --si
 | 時間軸依序出現 | `type: 'steps', layout: 'timeline', motion: 'sequence'` |
 | 表頭與數值按欄一起出現 | `type: 'table', motion: 'columns'` |
 | 橫式、直式照片混排 | `type: 'photos', imgs: ['wide', 'tall'], widths: [2, 1]` |
+| 講者配速與字幕 | `meta.presenter: true`、逐頁 `seconds`、選用 `captions`，按 S 開啟講者視窗 |
+| 互動導覽 | `type: 'explore'`，離線切換提問，點選單元連結才開網站 |
+| 雙 QR 結尾 | `type: 'end'` 增加 `qr2`、`qrLabel2`，保留兩組獨立連結 |
+| 影片慢放與逐格 | `clips` 搭配 `rate: 0.5` 與片源的 `fps`，按逗號、句號逐格檢視 |
 | 同頁點播影片 | `clips: [{ label: '示範', file: 'demo.mp4' }]`，原片放在 `media/` |
+
+[三頁示例](skills/html-slide-deck/references/offline-build-template/example-stage.cjs) 可直接用於範本。詳見[放映操作與測試](skills/html-slide-deck/references/offline-build-template/STAGE.md)。字幕依逐字稿配時，不使用麥克風。
 
 換電腦時用 `pack-playback.py` 打包，解壓後用 `qa-playback.mjs` 檢查動畫與影片播放。私密投票包需明確指定 `--speaker`，不得外傳。
 
@@ -658,6 +664,10 @@ skills/
     references/
       reveal-template.html        深色版型：chip／card／grid／steps／mock／qrcard／viz／互動頁（reveal.js 5.2）
       offline-build-template/     做法 B：content.js＋build.js＋check.mjs＋PLAN.md＋角色檔
+        STAGE.md                  講者配速、選題、字幕、逐格示範與驗收
+        example-stage.cjs         三頁放映示例
+        scripts/stage.js          講者控制、字幕與互動選題
+        styles/stage.css          字幕、導覽與雙 QR 版面
         scripts/playback.js       逐項進場、同欄同步與離線播放器
         styles/playback.css       時間軸、表格、相簿與播放器樣式
       pptxgenjs-helpers.mjs       原生 PPTX 的 theme 與 helper（＋ native-pptx-example.mjs）
@@ -672,7 +682,7 @@ skills/
 examples/
   workshop-2026/content.js        50 頁工作坊完整內容
   pptx-edits-back-to-html.py      講者在 PPTX 手改後回灌 HTML＋全部效果的實例（見 examples/README.md）
-tests/                            playback.mjs、poll-capacity.mjs
+tests/                            playback.mjs、stage.mjs、poll-capacity.mjs
 docs/TECHNIQUES.md                快捷鍵、換場、動畫技巧參考（附程式碼）
 docs/index.html                   Live Demo 成品（GitHub Pages；原始檔在 demo/，cd demo && npm i && npm run build）
 demo/                             Live Demo 原始檔：src/index.html、polls.json、build.mjs

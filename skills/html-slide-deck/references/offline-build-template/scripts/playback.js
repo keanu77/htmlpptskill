@@ -41,15 +41,36 @@
   dialog.className = 'clip-viewer';
   dialog.setAttribute('aria-labelledby', 'clip-title');
   dialog.innerHTML = '<header><h2 id="clip-title"></h2><button type="button" autofocus>回簡報</button></header>' +
+    '<div class="clip-steps" hidden><button type="button">上一格</button><output></output><button type="button">下一格</button></div>' +
     '<video controls playsinline preload="none" aria-labelledby="clip-title"></video>' +
     '<p role="alert" hidden>無法播放。請確認 media 資料夾和檔案格式，或按 Esc 回到簡報。</p>';
   document.body.append(dialog);
   const video = dialog.querySelector('video');
   const error = dialog.querySelector('[role=alert]');
 
+  const steps = dialog.querySelector('.clip-steps');
+  let fps = 0;
+  function showFrame() {
+    if (fps && Number.isFinite(video.duration)) {
+      steps.querySelector('output').textContent = '第 ' + (Math.floor(video.currentTime * fps) + 1) + ' 格';
+    }
+  }
+  function step(delta) {
+    if (!fps || !Number.isFinite(video.duration) || video.duration <= 0) return;
+    video.pause();
+    // 定幀率片源。定位在幀內，避開時間戳四捨五入的邊界。
+    const last = Math.max(0, Math.round(video.duration * fps) - 1);
+    const frame = Math.max(0, Math.min(last, Math.floor(video.currentTime * fps) + delta));
+    video.currentTime = Math.min((frame + 0.5) / fps, video.duration);
+    showFrame();
+  }
+  steps.querySelectorAll('button').forEach((b, i) => { b.onclick = () => step(i ? 1 : -1); });
+  video.addEventListener('timeupdate', showFrame);
+  video.addEventListener('seeked', showFrame);
   function close() {
     if (!dialog.open) return;
     video.pause();
+    fps = 0;
     dialog.close();
     video.removeAttribute('src');
     video.load();
@@ -65,7 +86,12 @@
       if (query.get('view') !== 'scroll' && !Reveal.getCurrentSlide().contains(button)) return;
       dialog.querySelector('h2').textContent = button.textContent;
       error.hidden = true;
+      fps = Number(button.dataset.fps || 0);
+      steps.hidden = !fps;
+      steps.querySelector('output').textContent = '';
+      video.defaultPlaybackRate = Number(button.dataset.rate || 1);
       video.src = button.dataset.clip;
+      video.playbackRate = video.defaultPlaybackRate;
       dialog.showModal();
       play();
     });
@@ -82,6 +108,9 @@
     if (event.key === 'Escape') {
       event.preventDefault();
       close();
+    } else if (fps && [',', '.'].includes(event.key)) {
+      event.preventDefault();
+      step(event.key === '.' ? 1 : -1);
     } else if (event.code === 'Space') {
       event.preventDefault();
       if (!event.repeat) video.paused ? play() : video.pause();

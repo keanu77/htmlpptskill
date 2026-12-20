@@ -25,7 +25,7 @@ const slides = [
   { type: 'table', motion: 'columns', title: '本季練習計畫', headRow: ['月份', '四月', '五月', '六月'],
     rows: [['每週次數', '2', '3', '3'], ['每次時間', '20 分鐘', '25 分鐘', '30 分鐘']] },
   { type: 'photos', title: '測試圖卡', motion: 'sequence', imgs: ['wide', 'tall'], widths: [2, 1], cap: '橫式與直式',
-    clips: [{ label: '短片 A', file: clip }, { label: '短片 B', file: 'second.webm' }] },
+    clips: [{ label: '短片 A', file: clip, fps: 12, rate: 0.5 }, { label: '短片 B', file: 'second.webm' }] },
   { type: 'steps', layout: 'timeline', motion: 'sequence', title: '從準備到回顧',
     steps: [{ h: '四月', p: '設定目標' }, { h: '五月', p: '記錄進度' }, { h: '六月', p: '回顧成果' }] }
 ].map(s => ({ ...s, notes: s.title }));

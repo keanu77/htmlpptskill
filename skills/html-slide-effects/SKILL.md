@@ -1,6 +1,6 @@
 ---
 name: html-slide-effects
-description: 為既有的 reveal.js HTML 簡報加入效果：逐步出現（fragment）、Auto-Animate、3D 翻卡、GSAP 逐字動畫、Three.js、計時條、點圖放大、手機捲動模式，並控管效能、減少動態效果與離線。當使用者說「加動畫」「加特效」「逐步出現」「卡片翻面」「Auto-Animate」「GSAP」「讓簡報更生動」「有什麼效果可以加」時使用；簡報本體用 html-slide-deck 做，加完效果回去重跑它的 QA。
+description: 為既有的 reveal.js HTML 簡報加入效果：逐步出現（fragment）、Auto-Animate、3D 翻卡、GSAP 逐字動畫、Three.js、計時條、雙語字幕、逐格慢放、點圖放大、手機捲動模式，並控管效能、減少動態效果與離線。當使用者說「加動畫」「加特效」「逐步出現」「卡片翻面」「Auto-Animate」「GSAP」「讓簡報更生動」「有什麼效果可以加」時使用；簡報本體用 html-slide-deck 做，加完效果回去重跑它的 QA。
 ---
 
 # HTML 簡報進階技巧（reveal.js）
@@ -39,6 +39,12 @@ description: 為既有的 reveal.js HTML 簡報加入效果：逐步出現（fra
 使用 `html-slide-deck` 做法 B 時可直接套用範本的 `motion: 'sequence'`，時間軸、相簿與卡片依序出現。表格可改用 `motion: 'columns'` 同步表頭與數值。範本使用 Web Animations API，切頁即取消前頁動畫，列印、截圖與減少動態效果時保留最終狀態。需要自己按鍵揭曉的項目保留 fragment。
 
 影片放在專案的 `media/`，透過 `clips` 按鈕點播。回到 `html-slide-deck` 的 `references/offline-build-template/README.md` 檢查打包與解壓後實播步驟。
+
+### 從動畫回到講解
+
+- 做法 B 的 `clips` 可設 `rate` 慢放和 `fps` 逐格控制。幀率填片源的值。要做自動開場或多段展示時，先保留有意義的靜態圖，只建立當前影片。播放失敗、結束、略過與換頁時共用清理動作，停留在原頁即可接續講解。
+- 有互動選題或字幕時，先留好投影位置。切換問題只更新標記、題目和單元連結。結尾的 QR 固定在字幕外，粒子與掃光放在後方。啟用 `captions` 的頁面會占用 C、P、逗號及句號，與畫筆及播放器分開測試。
+- 若已使用 `html-slide-deck`，可直接讀該技能的 `references/offline-build-template/STAGE.md`，套用講者控制、雙 QR 及逐格示範。做自訂效果時要分別驗證真實放映、靜態截圖和無動態版。
 
 ### Auto-Animate（相鄰兩頁自動補間）
 ```html

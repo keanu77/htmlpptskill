@@ -35,17 +35,53 @@ const notes = (n) => (n ? `<aside class="notes">${n}</aside>` : '');
 // 只複製這次講稿指名的短片。輸入檔名不是 URL，含空格及中文時統一編碼一次。
 const files = new Set();
 function clipBar(clips) {
-  const buttons = clips.map(({ file, label }) => {
+  const buttons = clips.map(({ file, label, fps, rate }) => {
     if (typeof file !== 'string' || !/^[\p{L}\p{M}\p{N} _().-]+\.(mp4|webm)$/iu.test(file) ||
         typeof label !== 'string' || !label.trim()) throw Error('短片需要本機 MP4 或 WebM 檔名和按鈕文字');
     const src = path.join(__dirname, 'media', file);
     if (!fs.existsSync(src) || !fs.lstatSync(src).isFile() || !fs.statSync(src).size) {
       throw Error('找不到可用的短片 media/' + file);
     }
+    if (fps !== undefined && (!Number.isFinite(fps) || fps <= 0)) throw Error('fps 需要正數');
+    if (rate !== undefined && (!Number.isFinite(rate) || rate < 0.25 || rate > 4)) throw Error('rate 需介於 0.25 到 4');
+    const options = (fps ? ' data-fps="' + fps + '"' : '') + (rate ? ' data-rate="' + rate + '"' : '');
     files.add(file);
-    return `<button type="button" data-clip="media/${encodeURIComponent(file)}" aria-haspopup="dialog">${esc(label)}</button>`;
+    return `<button type="button" data-clip="media/${encodeURIComponent(file)}" aria-haspopup="dialog"${options}>${esc(label)}</button>`;
   });
   return `<div class="clip-bar">${buttons.join('')}</div>`;
+}
+
+// 互動欄位用純文字，字幕只放在跳脫過的屬性中。
+function link(url) {
+  if (typeof url !== 'string' || !/^https?:\/\//i.test(url) || !URL.canParse(url)) {
+    throw Error('需要完整的 http 或 https 網址');
+  }
+  return esc(url);
+}
+async function linkedQR(url, label) {
+  return '<a href="' + link(url) + '" target="_blank" rel="noopener noreferrer">' +
+    await qrCard(url, label) + '</a>';
+}
+
+function pacing(s, index) {
+  const error = message => { throw Error('第 ' + (index + 1) + ' 頁 ' + message); };
+  if (s.seconds === undefined && s.captions === undefined) return '';
+  if (!Number.isFinite(s.seconds) || s.seconds <= 0) error('seconds 需要正數');
+  const duration = ' data-seconds="' + s.seconds + '"';
+  if (s.captions === undefined) return duration;
+  if (!Array.isArray(s.captions) || !s.captions.length) error('captions 需要字幕');
+  const cues = s.captions.map((cue, i) => {
+    const { at, zh, en } = cue || {};
+    if (!Number.isFinite(at) || at >= s.seconds || (i ? at <= s.captions[i-1].at : at !== 0)) {
+      error('字幕須從 0 秒開始、依序遞增且早於本頁結束');
+    }
+    if (![zh, en].every(t => typeof t === 'string' && t.trim())) error('每句字幕都需要 zh 與 en');
+    return { at, zh, en };
+  });
+  if (s.transcript !== undefined && cues.map(c => c.zh).join('') !== s.transcript) {
+    error('中文字幕與 transcript 原稿不符');
+  }
+  return duration + ' data-captions="' + esc(JSON.stringify(cues)) + '"';
 }
 
 let part = '';
@@ -246,12 +282,35 @@ const R = {
       <div class="grid g4 res">${(await Promise.all(s.items.map(async (it) => `<div class="card center"><div class="t" style="color:var(--teal)">${it.h}</div>${await qrCard(it.url, it.label, 's')}</div>`))).join('')}</div>
       ${notes(s.notes)}</section>`;
   },
+  async explore(s) {
+    const topics = s.topics;
+    if (!Array.isArray(topics) || !topics.length) throw Error('explore 需要 topics');
+    const src = s.img && img(s.img);
+    if (s.img && !src) throw Error('找不到導覽圖片');
+    const markers = [];
+    const links = topics.map(({ label, question, url, x, y }, i) => {
+      if (![label, question].every(t => typeof t === 'string' && t.trim())) throw Error('每個主題都需要名稱及問題');
+      if (x !== undefined || y !== undefined) {
+        if (!src || ![x, y].every(n => Number.isFinite(n) && n >= 0 && n <= 100)) throw Error('標記需要圖片和 0 到 100 的 x、y');
+        markers.push(`<button type="button" data-point="${i}" aria-label="${esc(label)}" style="left:${x}%;top:${y}%">${i+1}</button>`);
+      }
+      return `<a href="${link(url)}" target="_blank" rel="noopener noreferrer" data-question="${esc(question)}">${esc(label)}</a>`;
+    });
+    const picture = src ? `<div class="topic-map"><img src="${src}" alt="${esc(s.alt || '')}">${markers.join('')}</div>` : '';
+    return `<section><h2>${s.title}</h2><div class="deck-explore">${picture}
+      <div class="topics"><nav>${links.join('')}</nav><div aria-live="polite">
+      <h3>${esc(topics[0].label)}</h3><p>${esc(topics[0].question)}</p>
+      <a class="topic-open" href="${link(topics[0].url)}" target="_blank" rel="noopener noreferrer">開啟單元</a>
+      </div></div>${s.qr ? await linkedQR(s.qr, s.qrLabel) : ''}</div>${notes(s.notes)}</section>`;
+  },
   async end(s) {
+    const pair = s.qr2 ? '<div class="qr-pair">' + await linkedQR(s.qr, s.qrLabel) +
+      await linkedQR(s.qr2, s.qrLabel2) + '</div>' : null;
     return `<section ${bgAttr('bg-closing', 0.85)}>
       <div style="display:flex;align-items:center;gap:50px;padding-left:30px;">
         <div style="flex:1"><h1>${s.title}</h1><p class="lead" style="font-size:0.85em">${s.sub}</p>
         <p style="font-size:0.6em;color:var(--teal);font-weight:700;">${s.who || ''}</p></div>
-        ${await qrCard(s.qr, s.qrLabel)}
+        ${pair || await qrCard(s.qr, s.qrLabel)}
       </div>${notes(s.notes)}</section>`;
   },
 };
@@ -264,6 +323,8 @@ const EXTRA_CSS = fs.readFileSync(path.join(__dirname, 'styles/deck.css'), 'utf8
   for (const [i, s] of slides.entries()) {
     if (!R[s.type]) throw new Error('no renderer ' + s.type);
     let section = await R[s.type](s);
+    const attrs = pacing(s, i);
+    if (attrs) section = section.replace('<section', () => '<section' + attrs);
     if (s.motion) {
       if (s.motion !== 'sequence' && !(s.motion === 'columns' && s.type === 'table')) {
         throw Error('不支援的進場模式：' + s.motion);
@@ -275,6 +336,8 @@ const EXTRA_CSS = fs.readFileSync(path.join(__dirname, 'styles/deck.css'), 'utf8
     secs.push(`\n<!-- ${i + 1} ${s.type} -->\n` + section);
   }
   const playback = files.size || slides.some(s => s.motion);
+  const presenter = meta.presenter === true;
+  const interactive = presenter || slides.some(s => s.captions || s.type === 'explore');
   const styled = playback || slides.some(s => ['photos', 'table'].includes(s.type) || s.layout === 'timeline');
   const inline = file => fs.readFileSync(path.join(__dirname, file), 'utf8');
   const strip = (css) => css.replace(/@import[^;]+;/g, '');
@@ -287,17 +350,18 @@ const EXTRA_CSS = fs.readFileSync(path.join(__dirname, 'styles/deck.css'), 'utf8
 <style>${strip(rv('dist/reset.css'))}</style>
 <style>${strip(rv('dist/reveal.css'))}</style>
 <style>${strip(rv('dist/theme/night.css'))}</style>
-<style>${refCss}${EXTRA_CSS}${styled ? inline('styles/playback.css') : ''}</style>
+<style>${refCss}${EXTRA_CSS}${styled ? inline('styles/playback.css') : ''}${interactive || slides.some(s => s.qr2) ? inline('styles/stage.css') : ''}</style>
 </head>
-<body>
+<body${presenter ? ' data-presenter' : ''}>
 <div class="reveal"><div class="slides">${secs.join('\n')}
 </div></div>
 <script>${rv('dist/reveal.js')}</script>
-<script>${rv('plugin/notes/notes.js')}</script>
+${presenter ? '' : '<script>' + rv('plugin/notes/notes.js') + '</script>'}
 <script>
 ${playback ? inline('scripts/playback.js') : ''}
+${interactive ? inline('scripts/stage.js') : ''}
 Reveal.initialize({ width: 1280, height: 720, margin: 0.06, hash: true, transition: 'slide', backgroundTransition: 'fade',
-  center: true, progress: true, controls: true, slideNumber: 'c/t', pdfSeparateFragments: false, plugins: [ RevealNotes ] });
+  center: true, progress: true, controls: true, slideNumber: 'c/t', pdfSeparateFragments: false, plugins: [ ${presenter ? '' : 'RevealNotes'} ] });
 </script>
 </body></html>`;
   fs.mkdirSync(path.join(__dirname, 'dist'), { recursive: true });
